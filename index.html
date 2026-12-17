@@ -15,8 +15,11 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
 <header class="site-header">
     <div class="bar page">
         <a class="brand" href="/">Sync Interfaces</a>
-        <nav class="nav">
-            <a href="#scripts">Scripts</a>
+        <h1 class="site-title">Free Scripts</h1>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="nav" id="site-nav">
             <a href="https://gitlab.com/amisync/free-scripts" target="_blank" rel="noopener">GitLab</a>
             <a href="https://discord.gg/ssync" target="_blank" rel="noopener">Discord</a>
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
@@ -28,10 +31,6 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
 </header>
 <div class="page">
 <main>
-    <section class="hero">
-        <h1>Free Scripts</h1>
-        <p class="tagline">Scripts and small projects I'm fine sharing. Open source, free to use.</p>
-    </section>
     <section id="scripts">
         <h2 class="section-head">Scripts</h2>
         <div class="script-list" id="script-list">
@@ -39,7 +38,6 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
         </div>
     </section>
 </main>
-<footer class="site-footer">Sync Interfaces &middot; <a href="https://discord.gg/ssync" target="_blank" rel="noopener">Discord</a></footer>
 </div>
 <script>
 (function () {
@@ -58,10 +56,26 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
     });
 })();
 (function () {
+    var toggle = document.getElementById("nav-toggle");
+    var nav = document.getElementById("site-nav");
+    if (!toggle || !nav) return;
+    toggle.addEventListener("click", function () {
+        var open = nav.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    nav.addEventListener("click", function (event) {
+        if (event.target.closest("a")) {
+            nav.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Open menu");
+        }
+    });
+})();
+(function () {
     var DESCRIPTIONS = {"SyncHub.lua": "A script that lists all published scripts for easier loading.", "VoiceChatBypass.lua": "A voice chat bypass with two methods. Swearing while bypassed can still get you banned after rejoining."};
     var REPO = "amisync/free-scripts";
     var RAW = "https://gitlab.com/" + REPO + "/-/raw/main/";
-    var SOURCE = "https://gitlab.com/" + REPO + "/-/blob/main/";
     var list = document.getElementById("script-list");
 
     function titleFrom(name) {
@@ -70,6 +84,10 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
 
     function loadstringFor(name) {
         return 'loadstring(game:HttpGet("' + RAW + encodeURIComponent(name) + '"))()';
+    }
+
+    function displayLoadstringFor(name) {
+        return 'loadstring(game:HttpGet("https://gitlab.com/…/' + name + '"))()';
     }
 
     function card(file) {
@@ -84,36 +102,42 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
         desc.textContent = DESCRIPTIONS[file.name] || "";
         head.appendChild(title);
         if (desc.textContent) head.appendChild(desc);
+        var loadRow = document.createElement("div");
+        loadRow.className = "script-load-row";
         var code = document.createElement("code");
         code.className = "script-load";
-        code.textContent = loadstringFor(file.name);
-        var actions = document.createElement("div");
-        actions.className = "script-actions";
-        var copy = document.createElement("button");
-        copy.className = "button primary";
-        copy.type = "button";
-        copy.textContent = "Copy loadstring";
-        copy.addEventListener("click", function () {
-            var text = code.textContent;
-            var done = function () {
-                copy.textContent = "Copied";
-                setTimeout(function () { copy.textContent = "Copy loadstring"; }, 1400);
-            };
+        var fullLoadstring = loadstringFor(file.name);
+        code.textContent = displayLoadstringFor(file.name);
+        var hint = document.createElement("div");
+        hint.className = "copy-hint";
+        hint.textContent = "Click to copy";
+        var doCopy = function () {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(done, function () {});
+                navigator.clipboard.writeText(fullLoadstring).then(function () {
+                    code.classList.add("copied");
+                    hint.textContent = "Copied";
+                    hint.classList.add("copied");
+                    setTimeout(function () {
+                        code.classList.remove("copied");
+                        hint.textContent = "Click to copy";
+                        hint.classList.remove("copied");
+                    }, 1400);
+                }, function () {});
             }
-        });
+        };
+        code.title = "Click to copy";
+        code.addEventListener("click", doCopy);
         var source = document.createElement("a");
-        source.className = "button";
-        source.href = SOURCE + encodeURIComponent(file.name);
+        source.className = "icon-btn source-btn";
+        source.href = RAW + encodeURIComponent(file.name);
         source.target = "_blank";
         source.rel = "noopener";
-        source.textContent = "Source";
-        actions.appendChild(copy);
-        actions.appendChild(source);
+        source.textContent = "Raw ↗";
+        loadRow.appendChild(code);
+        loadRow.appendChild(source);
         article.appendChild(head);
-        article.appendChild(code);
-        article.appendChild(actions);
+        article.appendChild(hint);
+        article.appendChild(loadRow);
         return article;
     }
 

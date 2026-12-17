@@ -3,7 +3,7 @@
     "tagline": "Scripts and small projects I'm fine sharing. Open source, free to use.",
     "repoUrl": "https://gitlab.com/amisync/free-scripts",
     "scriptUrl": "",
-    "accent": "#c38185",
+    "accent": "#ffffff",
     "discordInvite": "https://discord.gg/ssync",
     "descriptions": {
         "SyncHub.lua": "A script that lists all published scripts for easier loading.",
