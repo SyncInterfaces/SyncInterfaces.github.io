@@ -59,9 +59,9 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
 })();
 (function () {
     var DESCRIPTIONS = {{DESCRIPTIONS}};
-    var REPO = "amisync/Free-Scripts";
-    var RAW = "https://codeberg.org/" + REPO + "/raw/branch/main/";
-    var SOURCE = "https://codeberg.org/" + REPO + "/src/branch/main/";
+    var REPO = "amisync/free-scripts";
+    var RAW = "https://gitlab.com/" + REPO + "/-/raw/main/";
+    var SOURCE = "https://gitlab.com/" + REPO + "/-/blob/main/";
     var list = document.getElementById("script-list");
 
     function titleFrom(name) {
@@ -130,18 +130,19 @@ document.documentElement.dataset.theme = localStorage.getItem("theme") || (match
         files.forEach(function (file) { list.appendChild(card(file)); });
     }
 
-    fetch("https://codeberg.org/api/v1/repos/" + REPO + "/contents/")
+    fetch("https://gitlab.com/api/v4/projects/" + encodeURIComponent(REPO) + "/repository/tree?per_page=100")
         .then(function (response) {
-            if (!response.ok) throw new Error("codeberg");
+            if (!response.ok) throw new Error("gitlab");
             return response.json();
         })
         .then(function (entries) {
             show((Array.isArray(entries) ? entries : []).filter(function (entry) {
-                return (entry.type === "file" || entry.name) && /\.lua$/i.test(entry.name);
+                return (entry.type === "blob" || entry.name) && /\.lua$/i.test(entry.name);
             }));
         })
         .catch(function () {
             show([
+                { name: "SyncHub.lua" },
                 { name: "VoiceChatBypass.lua" }
             ]);
         });
